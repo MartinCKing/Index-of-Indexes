@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Index of Indexes Search</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Index of Indexes Search">
+  <meta property="og:description" content="Search Quality Assurance & Regulatory Affairs News from LinkedIn QARA Group">
+  <meta property="og:image" content="https://martincking.github.io/Index-of-Indexes/screenshot.png">
+  <meta property="og:url" content="https://martincking.github.io/Index-of-Indexes/index.html">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="QARA.png" type="image/png"/>
+  
+
+  <style>
+    .copyright-notice {
+      font-size: 0.6em;
+      top: 0px;
+      padding: 0px;
+      border-radius: 10px;
+      background-color: black;
+      color: white;
+      text-align: center;
+    }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      width: 100vw;
+      height: 100vh;
+      background-color: black;
+      overflow: hidden; /* keep page fixed; table scrolls */
+    }
+
+    .banner {
+      display: flex;
+      align-items: center;
+      background-color: white;
+      font-size: 24px;
+      font-weight: bold;
+      color: red;
+      margin: 0 auto 0px;
+      width: 100%;
+      max-width: 700px;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .banner img { height: 100%; margin-left: 0; margin-right: 10px; }
+    .banner-text { flex-grow: 1; text-align: center; margin-right: 40px; }
+
+    .container { padding: 0; margin:2px 10px 0; text-align: center; }
+
+    /* Controls row (start/end) */
+    .range-controls {
+      max-width: 700px;
+      margin: 6px auto;
+      color: white;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 10px;
+      display: none;
+    }
+    .range-controls label { font-size: 12px; }
+    .range-controls input[type="date"] {
+      font-size: 12px;
+      padding: 4px 6px;
+    }
+    .range-controls button {
+      font-size: 12px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: calc(100vh - 180px);
+      padding: 0 0px 0px;
+      box-sizing: border-box;
+    }
+
+    table { width: 100%; table-layout: auto; border-collapse: collapse; }
+    th, td {
+      padding: 10px; text-align: left; border: 1px solid #ddd;
+      vertical-align: top; overflow: hidden;
+    }
+    tr:nth-child(even) { background-color: #e6f2ff; }
+    tr:nth-child(odd) { background-color: #ffffff; }
+    th:nth-child(1), td:nth-child(1) { width: 100px; white-space: nowrap; }
+    th:nth-child(2), td:nth-child(2) { width: 1%; white-space: nowrap; }
+    th:nth-child(3), td:nth-child(3) { white-space: normal; word-wrap: break-word; }
+    th:nth-child(4), td:nth-child(4) { white-space: nowrap; width: 1%; }
+    th:nth-child(5), td:nth-child(5) { white-space: normal; line-height: 1.2em; text-align: left; vertical-align: top; }
+
+    .filter-select, #searchInput, .select2-container { width: 100%; font-family: inherit; font-size: 14px; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered,
+    .select2-selection__choice { font-weight: normal !important; font-size: 12px !important; }
+    .select2-dropdown .select2-results__options { font-size: 12px; }
+
+    .main-title span { font-size: 24px; font-weight: bold; }
+    .main-title span.blue { color: #FBBB6A; }
+    .main-title span:not(.blue) { color: #FFFFFF; }
+    h1 { font-size: 24px; font-weight: bold; text-align: center; margin-top: 0px; color: white; }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 2;
+    }
+
+    @media screen and (max-width: 600px) {
+      th:nth-child(3), td:nth-child(3),
+      th:nth-child(4), td:nth-child(4) { display: none; }
+      th, td { font-size: 12px; padding: 6px; }
+      .filter-select, #searchInput, .select2-selection { font-size: 12px; }
+      table { width: 100%; }
+      h1 { font-size: 18px; }
+      .table-container { max-height: calc(100vh - 320px); }
+    }
+    .libutton {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+  font-size: 0.6em;   /* try 0.4–0.5 */
+  padding: 6px 12px;
+  line-height: 1;
+        text-align: center;
+        align-items: center;
+        outline: none;
+        text-decoration: none !important;
+        color: #ffffff !important;
+        width: 300 px;
+        height: 200 px;
+        border-radius: 16px;
+        background-color: #0A66C2;
+        font-family: "SF Pro Text", Helvetica, sans-serif;
+        white-space: nowrap;
+       }
+  .filter-select{max-width:100%;box-sizing:border-box} #dateFilter{min-width:155px} #agencyFilter,#categoryFilter{min-width:125px} input[list]{padding:5px;border:1px solid #a8b2bb;border-radius:4px;background:white;color:black} input[list]:focus{outline:2px solid #0a66c2;outline-offset:1px} </style>
+
+  </head>
+
+<body style="background-color: black;">
+
+  <div class="container">
+    <div class="banner">
+      <img src="Swissflag.png" alt="Swiss Flag">
+      <div class="banner-text">REGULATORY ROUNDUP</div>
+    </div>
+    <div class="main-title"><span>MedTech </span><span class="blue">Leading Voice</span></div>
+    <h1>Regulatory Roundup Index Search <span id="entryCount"></span> <a class="libutton" href="./index.html">Standard search</a>
+      <a class="libutton"
+         href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7416543361140056064"
+         target="_blank" rel="noopener">
+        Subscribe to the Newsletter
+      </a>
+    </h1>
+  </div>
+
+  <!-- Start/End controls -->
+  <div class="range-controls">
+    <label>Start:
+      <input type="date" id="startDate" onchange="filterTable()">
+    </label>
+    <label>End:
+      <input type="date" id="endDate" onchange="filterTable()">
+    </label>
+    <button onclick="clearDateRange()">Clear</button>
+  </div>
+
+  <div class="copyright-notice">
+    &copy;2026 Martin King. All rights reserved. The HTML, CSS, and JavaScript code used are protected under copyright law.
+  </div>
+
+  <div class="table-container">
+    <table id="csvTable">
+      <thead>
+        <tr>
+          <th>Copilot</th>
+          <th id="dateColumn">Date
+            <div><input type="search" id="dateFilter" class="filter-select" list="dateOptions" autocomplete="off" aria-label="Type a date or wildcard such as *2025" placeholder="Date or *2025"><datalist id="dateOptions"></datalist></div>
+          </th>
+          <th>Agency
+            <div><input type="search" id="agencyFilter" class="filter-select" list="agencyOptions" autocomplete="off" aria-label="Type or select agency" placeholder="Type or select agency"><datalist id="agencyOptions"></datalist></div>
+          </th>
+          <th>Category
+            <div><input type="search" id="categoryFilter" class="filter-select" list="categoryOptions" autocomplete="off" aria-label="Type or select category" placeholder="Type or select category"><datalist id="categoryOptions"></datalist></div>
+          </th>
+          <th>Title
+            <div><input type="text" id="searchInput" class="filter-select" placeholder="Search title or wildcard"></div>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+<script src="./vendor/sql-wasm.js"></script>
+<script src="./browser-db.js"></script>
+<script src="./search.js"></script></body></html>
