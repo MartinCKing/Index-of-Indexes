@@ -10,7 +10,7 @@
   <meta property="og:url" content="https://martincking.github.io/Index-of-Indexes/index.html">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <link rel="icon" href="QARA.png" type="image/png"/>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet"/>
+  
 
   <style>
     .copyright-notice {
@@ -142,40 +142,19 @@
         font-family: "SF Pro Text", Helvetica, sans-serif;
         white-space: nowrap;
        }
-  </style>
+  .filter-select{max-width:100%;box-sizing:border-box} #dateFilter{min-width:155px} #agencyFilter,#categoryFilter{min-width:125px} input[list]{padding:5px;border:1px solid #a8b2bb;border-radius:4px;background:white;color:black} input[list]:focus{outline:2px solid #0a66c2;outline-offset:1px} </style>
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-81366NTXDQ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date()); gtag('config', 'G-81366NTXDQ');
-  </script>
-
-  <!-- Microsoft Clarity -->
-  <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)}
-      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "po84md6uax");
-  </script>
-
-  <!-- libs -->
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-</head>
+  </head>
 
 <body style="background-color: black;">
 
   <div class="container">
     <div class="banner">
-      <img src="https://martincking.github.io/Index-of-Indexes/Swissflag.png" alt="Swiss Flag">
+      <img src="Swissflag.png" alt="Swiss Flag">
       <div class="banner-text">REGULATORY ROUNDUP</div>
     </div>
     <div class="main-title"><span>MedTech </span><span class="blue">Leading Voice</span></div>
-    <h1>Regulatory Roundup Index Search <span id="entryCount"></span>
+    <h1>Regulatory Roundup Index Search <span id="entryCount"></span> <a class="libutton" href="./index.html">Standard search</a>
       <a class="libutton"
          href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7416543361140056064"
          target="_blank" rel="noopener">
@@ -205,16 +184,16 @@
         <tr>
           <th>Copilot</th>
           <th id="dateColumn">Date
-            <div><select id="dateFilter" class="filter-select" multiple onchange="filterTable()"></select></div>
+            <div><input type="search" id="dateFilter" class="filter-select" list="dateOptions" autocomplete="off" aria-label="Type a date or wildcard such as *2025" placeholder="Date or *2025"><datalist id="dateOptions"></datalist></div>
           </th>
           <th>Agency
-            <div><select id="agencyFilter" class="filter-select" onchange="filterTable()"></select></div>
+            <div><input type="search" id="agencyFilter" class="filter-select" list="agencyOptions" autocomplete="off" aria-label="Type or select agency" placeholder="Type or select agency"><datalist id="agencyOptions"></datalist></div>
           </th>
           <th>Category
-            <div><select id="categoryFilter" class="filter-select" onchange="filterTable()"></select></div>
+            <div><input type="search" id="categoryFilter" class="filter-select" list="categoryOptions" autocomplete="off" aria-label="Type or select category" placeholder="Type or select category"><datalist id="categoryOptions"></datalist></div>
           </th>
           <th>Title
-            <div><input type="text" id="searchInput" class="filter-select" onkeyup="filterTable()" placeholder="Keyword Search Title.."></div>
+            <div><input type="text" id="searchInput" class="filter-select" placeholder="Search title or wildcard"></div>
           </th>
         </tr>
       </thead>
@@ -222,388 +201,6 @@
     </table>
   </div>
 
-  <script>
-    // ========= CSV sources are loaded from a text file =========
-    const CSV_SOURCE_LIST_FILE =
-      'https://martincking.github.io/Index-of-Indexes/csv_sources.txt';
-
-    const FALLBACK_CSV_SOURCES = [];
-    let CSV_SOURCES = [];
-
-    const URL_MAP_FILE    = 'https://martincking.github.io/Index-of-Indexes/URL.csv';
-    const AGENCY_MAP_FILE = 'https://martincking.github.io/Index-of-Indexes/Agencies.csv';
-
-    let tableData = [];          // rows: [Date, Agency, Category, Title, Link?]
-    let dateURLMapping = {};     // Date (exact string) -> URL
-    let agencyURLMapping = {};   // Normalized Agency -> URL
-
-    // Default order when only one of start/end is set (or neither).
-    // If both start+end are set, we dynamically flip based on start<=end.
-    // "desc" = newest first, "asc" = oldest first
-    const DEFAULT_SORT_ORDER = "desc";
-
-    // Helpers
-    const norm = s => String(s || '').toLowerCase().replace(/\s+/g,'');
-    const looksLikeHeader = row =>
-      row && row.length >= 4 &&
-      norm(row[0]).includes('date') &&
-      norm(row[1]).includes('agency');
-
-    const normAgency = s => String(s || '').trim().replace(/\s+/g,' ').toUpperCase();
-
-    // --------------------------
-    // Date parsing for range filter + sorting
-    // --------------------------
-    function parseRowDate(raw) {
-      if (!raw) return null;
-
-      // ISO-like
-      let d = new Date(raw);
-      if (!isNaN(d)) return d;
-
-      // dd.mm.yyyy or dd/mm/yyyy or dd-mm-yyyy
-      const m = String(raw).trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
-      if (m) {
-        const dd = parseInt(m[1], 10);
-        const mm = parseInt(m[2], 10) - 1;
-        let yy = parseInt(m[3], 10);
-        if (yy < 100) yy += 2000;
-        d = new Date(yy, mm, dd);
-        if (!isNaN(d)) return d;
-      }
-
-      // "2 August 2024" etc.
-      d = new Date(Date.parse(raw));
-      return isNaN(d) ? null : d;
-    }
-
-    function getRangeBounds() {
-      const s = document.getElementById("startDate").value; // yyyy-mm-dd or ""
-      const e = document.getElementById("endDate").value;
-
-      let start = s ? new Date(s + "T00:00:00") : null;
-      let end   = e ? new Date(e + "T00:00:00") : null;
-
-      // ✅ If user enters reverse range, swap the bounds for filtering
-      if (start && end && start > end) {
-      const tmp = start;
-      start = end;
-      end = tmp;
-      }
-      return { start, end };
-    }
-
-    // ✅ Dynamic sort order:
-    // - If BOTH start and end are set:
-    //     start <= end  => chronological (asc)
-    //     start >  end  => reverse chronological (desc)
-    // - Otherwise use DEFAULT_SORT_ORDER.
-    function getDynamicSortOrder() {
-      const s = document.getElementById("startDate").value;
-      const e = document.getElementById("endDate").value;
-      if (!s || !e) return DEFAULT_SORT_ORDER;
-      return (new Date(s) <= new Date(e)) ? "asc" : "desc";
-    }
-
-    function compareByDate(aRow, bRow) {
-      const da = parseRowDate(aRow[0]);
-      const db = parseRowDate(bRow[0]);
-
-      // push unparseable dates to the bottom
-      if (!da && !db) return 0;
-      if (!da) return 1;
-      if (!db) return -1;
-
-      const diff = da - db; // ascending
-      const order = getDynamicSortOrder();
-      return (order === "asc") ? diff : -diff;
-    }
-
-    function clearDateRange() {
-      document.getElementById("startDate").value = "";
-      document.getElementById("endDate").value = "";
-      filterTable();
-    }
-
-    // --------------------------
-    // Load & build data
-    // --------------------------
-    function loadCSVFiles() {
-      fetch(encodeURI(`${CSV_SOURCE_LIST_FILE}?t=${Date.now()}`))
-        .then(res => {
-          if (!res.ok) throw new Error('csv_sources.txt not found');
-          return res.text();
-        })
-        .then(text => {
-          CSV_SOURCES = text
-            .replace(/\r/g, '')
-            .split('\n')
-            .map(l => l.trim())
-            .filter(l => l && !l.startsWith('#'));
-
-          if (!CSV_SOURCES.length) CSV_SOURCES = [...FALLBACK_CSV_SOURCES];
-          fetchAgencyAndURLMaps();
-        })
-        .catch(() => {
-          CSV_SOURCES = [...FALLBACK_CSV_SOURCES];
-          fetchAgencyAndURLMaps();
-        });
-    }
-
-    function fetchAgencyAndURLMaps() {
-      fetch(encodeURI(`${AGENCY_MAP_FILE}?t=${Date.now()}`))
-        .then(res => res.text())
-        .then(text => {
-          Papa.parse(text, {
-            complete: results => {
-              results.data.forEach((row, i) => {
-                if (i === 0 && String(row[0]).toLowerCase().includes('agency')) return;
-                const key = normAgency(row[0]);
-                const url = (row[1] || '').trim();
-                if (key && url) agencyURLMapping[key] = url;
-              });
-            },
-            skipEmptyLines: true
-          });
-        })
-        .catch(() => { /* ignore */ })
-        .finally(() => {
-          fetch(encodeURI(`${URL_MAP_FILE}?t=${Date.now()}`))
-            .then(res => res.text())
-            .then(text => {
-              Papa.parse(text, {
-                complete: results => {
-                  results.data.forEach((row, i) => {
-                    if (i === 0 && String(row[0]).toLowerCase().includes('date')) return;
-                    const date = (r[0] == null) ? '' : String(r[0]).replace(/^'0?/, '');
-                    const url  = (row[1] || '').trim();
-                    if (date && url) dateURLMapping[date] = url;
-                  });
-                  fetchAndCombineDataCSVs();
-                },
-                skipEmptyLines: true
-              });
-            })
-            .catch(() => fetchAndCombineDataCSVs());
-        });
-    }
-
-    function fetchAndCombineDataCSVs() {
-      Promise.all(
-        CSV_SOURCES.map(src => fetch(encodeURI(src)).then(r => r.text()))
-      ).then(texts => {
-        let merged = [];
-        texts.forEach(txt => {
-          const parsed = Papa.parse(txt, { skipEmptyLines: true }).data;
-          const rowsOnly = (parsed.length && looksLikeHeader(parsed[0])) ? parsed.slice(1) : parsed;
-
-          rowsOnly.forEach(r => {
-            if (!r || r.every(cell => !cell)) return;
-            // Expected: Date, Agency, Category, Title[, Link]
-            const date     = (r[0] == null) ? '' : String(r[0]);
-            const agency   = (r[1] || '').trim();
-            const category = (r[2] || '').trim();
-            const title    = (r[3] || '').trim();
-            const link     = (r[4] || '').trim();
-
-            if (date || agency || category || title) {
-              merged.push([date, agency, category, title, link]);
-            }
-          });
-        });
-
-        // ✅ Sort once at load using current dynamic order (usually DEFAULT_SORT_ORDER)
-        merged.sort(compareByDate);
-
-        tableData = merged;
-
-        renderTable(tableData);
-        populateFilters(tableData);
-        adjustDateColumnWidth(tableData);
-
-        setTimeout(applyURLFilters, 100);
-      });
-    }
-
-    // --------------------------
-    // Render
-    // --------------------------
-    function renderTable(data) {
-      const tableBody = document.getElementById('tableBody');
-      tableBody.innerHTML = data.map(row => {
-        const [date, agency, category, title, link] = row;
-
-        const titleLink = (link && /^https?:\/\//i.test(link))
-          ? `<a href="${link}" target="_blank" rel="noopener">${title || link}</a>`
-          : title;
-
-        const dateLink = dateURLMapping[date];
-        const aUrl = agencyURLMapping[normAgency(agency)];
-
-        const query = encodeURIComponent(`${agency} ${category} ${title}`);
-        const copilot = `<a href="https://www.bing.com/copilotsearch?q=${query}&showconv=1" target="_blank" rel="noopener">Copilot</a>`;
-
-        return `<tr>
-          <td>${copilot}</td>
-          <td>${dateLink ? `<a href="${dateLink}" target="_blank" rel="noopener">${date}</a>` : date}</td>
-          <td><b>${aUrl ? `<a href="${aUrl}" target="_blank" rel="noopener">${agency}</a>` : agency}</b></td>
-          <td><b>${category}</b></td>
-          <td>${titleLink}</td>
-        </tr>`;
-      }).join('');
-
-      document.getElementById('entryCount').textContent = `(${data.length.toLocaleString()} entries)`;
-    }
-
-    // --------------------------
-    // Filtering (includes date range)
-    // --------------------------
-    function filterTable() {
-      const selectedDates = $('#dateFilter').val() || [];
-      const agency = (document.getElementById('agencyFilter').value || '').toUpperCase();
-      const category = (document.getElementById('categoryFilter').value || '').toUpperCase();
-      const titleSearch = (document.getElementById('searchInput').value || '').toUpperCase();
-
-      const { start, end } = getRangeBounds();
-
-      const filtered = tableData.filter(row => {
-        const [date, a, c, t] = row;
-
-        const exactOk = (!selectedDates.length || selectedDates.includes(date));
-
-        let rangeOk = true;
-        if (start || end) {
-          const rd = parseRowDate(date);
-          if (!rd) rangeOk = false;
-          if (start && rd && rd < start) rangeOk = false;
-          if (end && rd && rd > end) rangeOk = false;
-        }
-
-        return exactOk &&
-               rangeOk &&
-               (!agency || (a || '').toUpperCase() === agency) &&
-               (!category || (c || '').toUpperCase() === category) &&
-               (!titleSearch || (t || '').toUpperCase().includes(titleSearch));
-      });
-
-      // ✅ Keep the filtered view sorted with dynamic order
-      filtered.sort(compareByDate);
-
-      renderTable(filtered);
-    }
-
-    // --------------------------
-    // Dropdowns
-    // --------------------------
-    function populateFilters(data) {
-      const dateSet = new Set(), agencySet = new Set(), categorySet = new Set();
-      data.forEach(row => {
-        const [date, agency, category] = row;
-        if (date) dateSet.add(date);
-        if (agency) agencySet.add(agency);
-        if (category) categorySet.add(category);
-      });
-
-      // ✅ Date dropdown sorted the same way as current dynamic order
-      const dateList = [...dateSet].sort((a, b) => compareByDate([a], [b]));
-
-      createDropdown('dateFilter', dateList, true);
-      createDropdown('agencyFilter', [...agencySet].sort());
-      createDropdown('categoryFilter', [...categorySet].sort());
-    }
-
-    function createDropdown(id, items, multiple = false) {
-      const el = document.getElementById(id);
-      el.innerHTML = multiple ? '' : `<option value="">Select ${id.replace('Filter','')}</option>`;
-      items.forEach(item => {
-        const opt = document.createElement('option');
-        opt.value = item;
-        opt.textContent = item;
-        el.appendChild(opt);
-      });
-      $(`#${id}`).val(null).select2({
-        placeholder: `Select ${id.replace('Filter','')}`,
-        allowClear: true,
-        multiple,
-        width: '100%'
-      });
-    }
-
-    function adjustDateColumnWidth(data) {
-      const col = document.getElementById('dateColumn');
-      const max = data.reduce((a, b) => (String(a[0]||'').length > String(b[0]||'').length ? a : b), ['']);
-      col.style.width = `${String(max[0]||'').length * 10}px`;
-    }
-
-    // --------------------------
-    // URL params (start/end + existing)
-    // --------------------------
-    function getQueryParams() {
-      return Object.fromEntries(new URLSearchParams(window.location.search).entries());
-    }
-
-    function applyURLFilters() {
-      const params = getQueryParams();
-
-      if (params.start) document.getElementById("startDate").value = params.start;
-      if (params.end)   document.getElementById("endDate").value   = params.end;
-
-      if (params.date) {
-        const raw = params.date.split(',');
-        $('#dateFilter').val(raw).trigger('change');
-      }
-      if (params.agency)   $('#agencyFilter').val(params.agency).trigger('change');
-      if (params.category) $('#categoryFilter').val(params.category).trigger('change');
-      if (params.title || params.search)
-        document.getElementById('searchInput').value = params.title || params.search;
-
-      // Re-render after params; dynamic sort order may flip here
-      filterTable();
-
-      // Keep date dropdown order consistent with final dynamic order
-      populateFilters(tableData);
-    }
-
-    window.onload = loadCSVFiles;
-  </script>
-
-  <!-- Cookie Consent Popup -->
-  <div id="cookie-popup" style="position:fixed;bottom:20px;left:20px;right:20px;background:#fff;border:1px solid #ccc;padding:20px;z-index:9999;font-family:sans-serif;">
-    <p>Cookies are used to improve your experience and analyze site usage. By clicking “Accept,” you agree to our use of cookies for analytics.</p>
-    <button id="accept-cookies" style="margin-right:10px;">Accept</button>
-    <button id="decline-cookies">Decline</button>
-  </div>
-
-  <script>
-    const storedConsent = localStorage.getItem("cookieConsent");
-    if (storedConsent) {
-      document.getElementById("cookie-popup").style.display = "none";
-      if (window.clarity) {
-        window.clarity('consentv2', {
-          ad_storage: storedConsent,
-          analytics_storage: storedConsent
-        });
-      }
-    }
-
-    document.getElementById("accept-cookies").onclick = function() {
-      if (window.clarity) {
-        window.clarity('consentv2', { ad_storage: "granted", analytics_storage: "granted" });
-      }
-      localStorage.setItem("cookieConsent", "granted");
-      document.getElementById("cookie-popup").style.display = "none";
-    };
-
-    document.getElementById("decline-cookies").onclick = function() {
-      if (window.clarity) {
-        window.clarity('consentv2', { ad_storage: "denied", analytics_storage: "denied" });
-      }
-      localStorage.setItem("cookieConsent", "denied");
-      document.getElementById("cookie-popup").style.display = "none";
-    };
-  </script>
-</body>
-</html>
-
-
-
+<script src="./vendor/sql-wasm.js"></script>
+<script src="./browser-db.js"></script>
+<script src="./search.js"></script></body></html>
