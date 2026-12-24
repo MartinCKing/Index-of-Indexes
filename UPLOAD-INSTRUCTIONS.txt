@@ -1,0 +1,38 @@
+REGULATORY ROUNDUP — GITHUB PAGES ADMIN
+
+UPLOAD ONLY THESE THREE FILES to the same repository folder as index.html:
+  admin.html
+  admin-import.js
+  github-admin.js
+
+The existing public.sqlite3 and vendor/sql-wasm.js + sql-wasm.wasm must remain
+in that folder. Do not remove them or upload the old private indexes.sqlite3.
+
+Open https://martincking.github.io/Index-of-Indexes/admin.html after deployment.
+The page loads the published public.sqlite3. Search and edit records, add
+entries, delete incorrect rows (with confirmation), or import Excel/CSV.
+Agency links and date links can also be edited. Click Download public.sqlite3
+to save a corrected database, then upload that file to the repository root,
+replacing the old public.sqlite3. Commit and wait for GitHub Pages to deploy.
+
+The admin has NO ability to write to GitHub, and no credentials are requested.
+Anyone who opens the page can edit their own browser copy, but only a repository
+user with write access can publish a replacement. Do not enter private records.
+You can load a previously downloaded public snapshot via the file picker.
+Always start from the most current snapshot before editing; if you switch back
+to the old local admin, do not publish an outdated master over the new snapshot.
+Back up your previous public.sqlite3 before replacing it.
+
+Excel import supports .xlsx, not .xls, with the familiar columns:
+Date, Agency, Category, Title, Link
+Agency, URL
+Date, URL
+Use actual URL text in Link/URL cells. Multiple compatible worksheets are
+supported. The modern browser must support native DEFLATE decompression.
+The preview shows inserted, updated and unchanged records; invalid records
+block the whole import. Edits are kept only in memory until downloaded.
+
+Testing: SQL.js real database edit/insert/delete and duplicate protection,
+mapping corrections, CSV preview/import, ZIP decompression for XLSX and
+public snapshot export were tested. Full browser-based Excel XML parsing
+and live GitHub hosting have not been verified.
